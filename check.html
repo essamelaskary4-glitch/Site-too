@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص ذاتي</title><link rel="stylesheet" href="style.css"></head>
+<body><header><h1>فحص النشر الذاتي</h1></header><main>
+<div class="card"><h2>1) فحص الأذونات (بلا دخول)</h2><p class="note">يتأكد أن الزائر لا يصل إلى أي جدول وأن الحماية مفعّلة.</p><button class="go" id="b1">شغّل</button><div id="r1"></div></div>
+<div class="card"><h2>2) فحص المحرك (يلزم دخول المدير)</h2><label>البريد</label><input id="em" type="email"><label>كلمة المرور</label><input id="pw" type="password">
+<button class="go" id="b2">دخول وتشغيل</button><div id="r2"></div></div>
+<div class="card"><h3>نص النتيجة (انسخه وأرسله لي)</h3><textarea id="out" rows="8" style="width:100%"></textarea></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s); let sb; const lines=[];
+function show(el,items){let ok=items.filter(x=>x.ok).length; $(el).innerHTML=`<p class="${ok===items.length?'ok':'bad'}">نجح ${ok} من ${items.length}</p><table>`+items.map(x=>`<tr><td class="${x.ok?'ok':'bad'}">${x.ok?'✓':'✗'}</td><td>${x.name}</td></tr>`).join('')+'</table>';
+  lines.push(el+': '+ok+'/'+items.length+items.filter(x=>!x.ok).map(x=>' ✗ '+x.name).join('')); $('#out').value=lines.join('\n');}
+function client(){ if(/ضع/.test(APP_CONFIG.SUPABASE_URL)) throw new Error('config.js لم يُعبَّأ بعد'); return sb||(sb=supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON_KEY)); }
+$('#b1').onclick=async()=>{try{const r=await client().rpc('security_report'); if(r.error) throw new Error(r.error.message); show('#r1',r.data);}catch(e){$('#r1').innerHTML='<p class="bad">'+e.message+'</p>';}};
+$('#b2').onclick=async()=>{try{const c=client(); const l=await c.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value}); if(l.error) throw new Error('بيانات الدخول غير صحيحة');
+  const r=await c.rpc('golden_self_test'); if(r.error) throw new Error(r.error.message); show('#r2',r.data);}catch(e){$('#r2').innerHTML='<p class="bad">'+e.message+'</p>';}};
+</script></body></html>
