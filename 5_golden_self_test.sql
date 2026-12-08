@@ -42,16 +42,16 @@ begin
       when 6 then id:='T06_auto_nobody_active'; p:=p-'provider_name';
         cfg:=jsonb_set(cfg,'{providers,0,is_active}','false'::jsonb);
         exp_status:='لا يوجد مقدم مؤهل بأجر معتمد'; exp_provider:=null; exp_price:=null; exp_floor:=null; exp_system_floor:=null; exp_pay:=null;
-      when 7 then id:='T07_qty15_budget1300'; p:=p||'{"quantity":15,"budget":1300}'::jsonb;
+      when 7 then id:='T07_qty15_budget1300'; exp_floor:=1130.8761; exp_system_floor:=1130.8761; p:=p||'{"quantity":15,"budget":1300}'::jsonb;
         exp_price:=1215; exp_floor:=1130.8761; exp_pay:=750; exp_minutes:=180; exp_raw:=180;
       when 8 then id:='T08_budget_below_floor'; p:=p||'{"budget":80}'::jsonb;
         exp_status:='لا اتفاق'; exp_price:=null;
-      when 9 then id:='T09_hourly_chosen_3h';
+      when 9 then id:='T09_hourly_chosen_3h'; exp_cal:=null;
         p:='{"request_type":"بالساعة","provider_name":"مقدم متوسط 1","skill_level":"متوسط","hours":3,"budget":1000,"budget_source":"عرض سعر آخر","urgency":"عادي"}'::jsonb;
         cfg:=cfg||jsonb_build_object('hourly','[{"skill_level":"متوسط","market_median":250,"min_booking_hours":2}]'::jsonb,
           'rates',cfg->'rates'||'[{"provider_name":"مقدم متوسط 1","service_or_level":"متوسط","pricing_type":"بالساعة","approved_pay":192.31}]'::jsonb);
         exp_price:=943; exp_floor:=886.6505; exp_system_floor:=886.6505; exp_pay:=576.93; exp_minutes:=195; exp_raw:=195;
-      when 10 then id:='T10_hourly_auto_cheaper';
+      when 10 then id:='T10_hourly_auto_cheaper'; exp_cal:=null;
         p:='{"request_type":"بالساعة","skill_level":"متوسط","hours":3,"budget":1000,"budget_source":"عرض سعر آخر","urgency":"عادي"}'::jsonb;
         cfg:=cfg||jsonb_build_object('providers',cfg->'providers'||'[{"provider_name":"مقدم متوسط 2","skill_level":"متوسط","is_active":true}]'::jsonb,
           'hourly','[{"skill_level":"متوسط","market_median":250,"min_booking_hours":2}]'::jsonb,
@@ -61,7 +61,7 @@ begin
         cfg:=jsonb_set(cfg,'{calibration}','{"إصدار فاتورة إلكترونية":1.0848}'::jsonb);
         cfg:=jsonb_set(cfg,'{measured}','{"إصدار فاتورة إلكترونية":true}'::jsonb);
         exp_floor:=81.9286; exp_system_floor:=81.9286; exp_minutes:=26.9333; exp_cal:=1.0848;
-      when 12 then id:='T12_urgent'; p:=p||'{"budget":120,"urgency":"مستعجل"}'::jsonb;
+      when 12 then id:='T12_urgent'; exp_floor:=97.8241; exp_system_floor:=97.8241; p:=p||'{"budget":120,"urgency":"مستعجل"}'::jsonb;
         exp_price:=109; exp_floor:=97.8241;
       when 13 then id:='T13_dup_question_key';
         cfg:=jsonb_set(cfg,'{config_errors}','{"إصدار فاتورة إلكترونية":1}'::jsonb);
@@ -83,7 +83,7 @@ begin
         exp_status:='يحتاج عرض سعر'; exp_provider:=null; exp_price:=null; exp_floor:=null; exp_system_floor:=null; exp_pay:=null; exp_minutes:=55; exp_raw:=55;
       when 20 then id:='T18_unknown_provider'; p:=p||'{"provider_name":"اسم غير موجود"}'::jsonb;
         exp_status:='المقدم المختار غير موجود'; exp_provider:=null; exp_price:=null; exp_floor:=null; exp_system_floor:=null; exp_pay:=null;
-      when 21 then id:='T19_hourly_below_min';
+      when 21 then id:='T19_hourly_below_min'; exp_cal:=null;
         p:='{"request_type":"بالساعة","provider_name":"مقدم متوسط 1","skill_level":"متوسط","hours":1,"budget":1000,"budget_source":"عرض سعر آخر","urgency":"عادي"}'::jsonb;
         cfg:=cfg||jsonb_build_object('hourly','[{"skill_level":"متوسط","market_median":250,"min_booking_hours":2}]'::jsonb,
           'rates',cfg->'rates'||'[{"provider_name":"مقدم متوسط 1","service_or_level":"متوسط","pricing_type":"بالساعة","approved_pay":192.31}]'::jsonb);
